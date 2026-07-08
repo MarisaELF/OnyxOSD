@@ -28,7 +28,7 @@ public class OSDOverlay {
         hiddenOwnerStage.setWidth(1);
         hiddenOwnerStage.setHeight(1);
         hiddenOwnerStage.setX(-9999);
-        hiddenOwnerStage.show();
+        if (PlatformUtil.isWindows()) hiddenOwnerStage.show();
 
         osdStage = new Stage();
         osdStage.initOwner(hiddenOwnerStage);
@@ -90,7 +90,8 @@ public class OSDOverlay {
 
             if (!osdStage.isShowing()) {
                 osdStage.show();
-                applySystemClickThrough();
+                if (PlatformUtil.isWindows()) applySystemClickThrough();
+                if (PlatformUtil.isX11()) LinuxOverlayHelper.applyMouseTransparent(osdStage);
             }
         });
     }

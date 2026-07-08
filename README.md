@@ -1,3 +1,14 @@
+## 更改内容
+### 本fork加入了对Linux的支持，在不破坏原有结构和尽可能少改动的基础上增加了跨平台能力。
+* 通过sysfs获取CPU信息和使用情况。
+* 参考btop，采用JNA调用NVML或ROCm获取显卡的使用情况。由于Intel显卡情况较为特殊，采用sysfs获取，信息可能不完整或存在偏差。
+* 通过JNA调用X11函数，实现OSD窗口的鼠标事件穿透。
+### 由于架构差异，部分功能难以实现或可能无法正常工作
+* 时至今日，JavaFX仍不支持Wayland，对于Wayland会话则依赖于XWayland运行，其运行效果取决于合成器和XWayland程序。
+* 在Xorg和Wayland会话中，均出现点击托盘没有反应的问题，原因未知。
+* 在Xorg和Wayland会话中，均出现OSD窗口紧贴左上角边缘的问题，原因未知。
+
+---
 ![OnyxOSD Logo](src/main/resources/onyxosd.png)
 
 # OnyxOSD 🚀

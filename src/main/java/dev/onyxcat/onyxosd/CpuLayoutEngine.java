@@ -45,7 +45,14 @@ public class CpuLayoutEngine {
             double[] load = (oldTicks == null) ? new double[processor.getLogicalProcessorCount()] : processor.getProcessorCpuLoadBetweenTicks(oldTicks);
             oldTicks = processor.getProcessorCpuLoadTicks();
 
-            long[] freqs = WinApiFreqHelper.getWinApiCpuFrequencies(processor);
+            long[] freqs;
+            if (PlatformUtil.isWindows()) {
+                freqs = WinApiFreqHelper.getWinApiCpuFrequencies(processor);
+            } else if (PlatformUtil.isLinux()) {
+                freqs = LinuxFreqHelper.getLinuxCpuFrequencies(processor);
+            } else {
+                freqs = null;
+            }
             if (freqs == null || freqs.length == 0 || freqs[0] == 0) {
                 freqs = processor.getCurrentFreq();
             }
@@ -140,7 +147,14 @@ public class CpuLayoutEngine {
         }
 
 
-        List<WinApiGpuHelper.GpuInfo> gpuInfos = WinApiGpuHelper.getGpuInfos(hal);
+        List<WinApiGpuHelper.GpuInfo> gpuInfos;
+        if (PlatformUtil.isWindows()) {
+            gpuInfos = WinApiGpuHelper.getGpuInfos(hal);
+        } else if (PlatformUtil.isLinux()) {
+            gpuInfos = LinuxGpuHelper.getGpuInfos(hal);
+        } else {
+            gpuInfos = new ArrayList<>();
+        }
         for (int i = 0; i < gpuInfos.size(); i++) {
             if (i >= gpuParams.size()) break;
             GpuConfigParam param = gpuParams.get(i);
