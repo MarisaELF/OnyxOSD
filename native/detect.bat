@@ -1,1 +1,0 @@
-"C:\Program Files\Graalvm\graalvm-25.1.3\bin\java.exe" -agentlib:native-image-agent=config-output-dir=META-INF/native-image -jar "C:\Users\ItzOnyxCat\IdeaProjects\OnyxOSD\target\OnyxOSD-1.0-SNAPSHOT.jar"

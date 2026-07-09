@@ -9,7 +9,7 @@ import javafx.stage.Window;
 
 import java.lang.reflect.Method;
 
-public final class LinuxOverlayHelper {
+public class LinuxOverlayHelper {
 
     // ---------- X11 和 Xext 接口 ----------
     private interface CustomX11 extends Library {

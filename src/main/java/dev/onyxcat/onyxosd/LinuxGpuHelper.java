@@ -10,18 +10,22 @@ import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.LongByReference;
 import com.sun.jna.ptr.PointerByReference;
 
-import static dev.onyxcat.onyxosd.WinApiGpuHelper.GpuInfo;
-import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 public class LinuxGpuHelper {
 
     private static final String VENDOR_AMD = "1002";
     private static final String VENDOR_NVIDIA = "10de";
     private static final String VENDOR_INTEL = "8086";
+
+    public static class GpuInfo {
+        public String gpuName = "GPU";
+        public double utilization = 0.0;
+        public long vramUsedBytes = 0;
+        public long vramTotalBytes = 0;
+    }
 
     // ------------------------------------------------------------------------
     // NVML (NVIDIA Management Library) JNA interface

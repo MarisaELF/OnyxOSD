@@ -18,6 +18,8 @@ import oshi.SystemInfo;
 import oshi.hardware.CentralProcessor;
 import oshi.hardware.GraphicsCard;
 import oshi.hardware.HardwareAbstractionLayer;
+import dorkbox.systemTray.SystemTray;
+import dorkbox.systemTray.MenuItem;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -335,50 +337,28 @@ public class OnyxOSD extends Application {
 
 
     private void setupSystemTray(Stage primaryStage) {
-        if (!java.awt.SystemTray.isSupported()) {
+        SystemTray tray = SystemTray.get("OnyxOSD");
+        if (tray == null) {
             System.err.println("System tray is not supported.");
             return;
         }
-        try {
-            java.awt.SystemTray tray = java.awt.SystemTray.getSystemTray();
 
-            java.awt.image.BufferedImage trayImage = null;
-            try {
-                trayImage = javax.imageio.ImageIO.read(getClass().getResourceAsStream("/onyxosd.png"));
-            } catch (Exception e) {
-                System.err.println("Failed to load custom tray icon, falling back to default icon: " + e.getMessage());
+        tray.setImage(getClass().getResourceAsStream("/onyxosd.png"));
+        tray.setTooltip("OnyxOSD");
 
-                trayImage = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
-                java.awt.Graphics2D g = trayImage.createGraphics();
-                g.setColor(new java.awt.Color(218, 165, 32));
-                g.fillRect(0, 0, 16, 16);
-                g.setColor(java.awt.Color.BLACK);
-                g.drawString("O", 3, 13);
-                g.dispose();
-            }
-
-            java.awt.TrayIcon trayIcon = new java.awt.TrayIcon(trayImage, "OnyxOSD");
-            trayIcon.setImageAutoSize(true);
-
-            // 核心魔法：改用 MouseListener 监听鼠标释放事件（单击）
-            trayIcon.addMouseListener(new java.awt.event.MouseAdapter() {
-                @Override
-                public void mouseReleased(java.awt.event.MouseEvent e) {
-                    // 只要按下的是鼠标左键（BUTTON1），就代表是一次完美的单击
-                    if (e.getButton() == java.awt.event.MouseEvent.BUTTON1) {
-                        Platform.runLater(() -> {
-                            stopOSD();             // 停止 OSD 渲染
-                            primaryStage.show();   // 呼唤出控制面板
-                            primaryStage.toFront(); // 顶到最前
-                        });
-                    }
-                }
+        tray.getMenu().add(new MenuItem("设置", event -> {
+            Platform.runLater(() -> {
+                stopOSD();             // 停止 OSD 渲染
+                primaryStage.show();   // 呼唤出控制面板
+                primaryStage.toFront(); // 顶到最前
             });
+        }));
 
-            tray.add(trayIcon);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        tray.getMenu().add(new MenuItem("退出", event -> {
+            tray.shutdown();
+            Platform.exit();
+        }));
+
     }
 
     

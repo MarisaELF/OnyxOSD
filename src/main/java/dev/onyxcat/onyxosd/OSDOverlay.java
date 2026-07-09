@@ -28,7 +28,6 @@ public class OSDOverlay {
         hiddenOwnerStage.setWidth(1);
         hiddenOwnerStage.setHeight(1);
         hiddenOwnerStage.setX(-9999);
-        if (PlatformUtil.isWindows()) hiddenOwnerStage.show();
 
         osdStage = new Stage();
         osdStage.initOwner(hiddenOwnerStage);
@@ -90,26 +89,9 @@ public class OSDOverlay {
 
             if (!osdStage.isShowing()) {
                 osdStage.show();
-                if (PlatformUtil.isWindows()) applySystemClickThrough();
-                if (PlatformUtil.isX11()) LinuxOverlayHelper.applyMouseTransparent(osdStage);
+                LinuxOverlayHelper.applyMouseTransparent(osdStage);
             }
         });
-    }
-
-    private void applySystemClickThrough() {
-        if (isNativeHookApplied) return;
-
-        new Thread(() -> {
-            try { Thread.sleep(150); } catch (InterruptedException ignored) {}
-
-            HWND hwnd = User32.INSTANCE.FindWindow(null, WINDOW_IDENTITY_TITLE);
-            if (hwnd != null) {
-                int oldStyle = User32.INSTANCE.GetWindowLong(hwnd, WinUser.GWL_EXSTYLE);
-                int newStyle = oldStyle | WinUser.WS_EX_TRANSPARENT | WinUser.WS_EX_LAYERED;
-                User32.INSTANCE.SetWindowLong(hwnd, WinUser.GWL_EXSTYLE, newStyle);
-                isNativeHookApplied = true;
-            }
-        }).start();
     }
 
     public void hide() {

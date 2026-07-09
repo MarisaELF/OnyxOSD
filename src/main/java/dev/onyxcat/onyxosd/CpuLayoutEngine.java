@@ -8,6 +8,8 @@ import oshi.hardware.HardwareAbstractionLayer;
 import java.util.ArrayList;
 import java.util.List;
 
+import static dev.onyxcat.onyxosd.LinuxGpuHelper.GpuInfo;
+
 public class CpuLayoutEngine {
     private static final Color CPU_COLOR = Color.web("#DAA520");
     private static final Color GPU_COLOR = Color.web("#00FF7F");
@@ -45,17 +47,7 @@ public class CpuLayoutEngine {
             double[] load = (oldTicks == null) ? new double[processor.getLogicalProcessorCount()] : processor.getProcessorCpuLoadBetweenTicks(oldTicks);
             oldTicks = processor.getProcessorCpuLoadTicks();
 
-            long[] freqs;
-            if (PlatformUtil.isWindows()) {
-                freqs = WinApiFreqHelper.getWinApiCpuFrequencies(processor);
-            } else if (PlatformUtil.isLinux()) {
-                freqs = LinuxFreqHelper.getLinuxCpuFrequencies(processor);
-            } else {
-                freqs = null;
-            }
-            if (freqs == null || freqs.length == 0 || freqs[0] == 0) {
-                freqs = processor.getCurrentFreq();
-            }
+            long[] freqs = LinuxFreqHelper.getLinuxCpuFrequencies(processor);
 
             long vendorFreq = processor.getProcessorIdentifier().getVendorFreq();
 
@@ -147,20 +139,14 @@ public class CpuLayoutEngine {
         }
 
 
-        List<WinApiGpuHelper.GpuInfo> gpuInfos;
-        if (PlatformUtil.isWindows()) {
-            gpuInfos = WinApiGpuHelper.getGpuInfos(hal);
-        } else if (PlatformUtil.isLinux()) {
-            gpuInfos = LinuxGpuHelper.getGpuInfos(hal);
-        } else {
-            gpuInfos = new ArrayList<>();
-        }
+        List<GpuInfo> gpuInfos = LinuxGpuHelper.getGpuInfos(hal);
+
         for (int i = 0; i < gpuInfos.size(); i++) {
             if (i >= gpuParams.size()) break;
             GpuConfigParam param = gpuParams.get(i);
             if (!param.showGpu) continue;
 
-            WinApiGpuHelper.GpuInfo info = gpuInfos.get(i);
+            GpuInfo info = gpuInfos.get(i);
             OSDSection gpuSection = new OSDSection(info.gpuName, GPU_COLOR);
             OSDRow gpuRow = new OSDRow();
 

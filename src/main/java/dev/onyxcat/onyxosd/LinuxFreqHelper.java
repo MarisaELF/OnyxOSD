@@ -11,7 +11,7 @@ import java.util.List;
 public class LinuxFreqHelper {
 
     public static synchronized long[] getLinuxCpuFrequencies(CentralProcessor processor) {
-        if (!PlatformUtil.isLinux() || processor == null) {
+        if (processor == null) {
             return null;
         }
 
